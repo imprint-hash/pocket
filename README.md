@@ -20,6 +20,50 @@
 - **Business model.** $8 per seat, $49 a month for the AI controller, 0.5% on seller payments: about $270 a month for a 15-person team, cheaper than one hour a week of a finance assistant.
 - **Where we are.** Working end to end on Fiber testnet, with every payment hash below. Not yet tested with real teams: 15 founder interviews and 10 design-partner teams in 90 days are the next milestone.
 
+## Where the money lives and how it flows
+
+**Pocket never holds the money.** The company's funds sit in the company's own treasury Fiber node; each teammate's budget is their side of a channel from that treasury. Pocket runs the rules, the AI and the approvals, and keeps the hold secrets only until a decision is made.
+
+```mermaid
+flowchart LR
+  subgraph IN["1 · Money in"]
+    A["Client payments already<br/>in stablecoins or CKB"]
+    B["Bank transfer or card<br/>via on-ramp partner"]
+  end
+  T["Company treasury<br/>(own Fiber node, stablecoins)"]
+  subgraph BUD["2 · Budgets"]
+    D["Ada's budget<br/>= her channel"]
+    K["Kofi's budget<br/>= his channel"]
+  end
+  H{"3 · Every spend held<br/>rules → AI → founder"}
+  subgraph OUT["4 · Money out"]
+    S["Any seller with a<br/>Fiber invoice"]
+    L["Lightning merchants<br/>via Cross-Chain Hub"]
+    F["Fiat-only sellers and<br/>local bank cash-out<br/>via off-ramp partner"]
+  end
+  A --> T
+  B --> T
+  T -- "keysend budget" --> D
+  T -- "keysend budget" --> K
+  D --> H
+  K --> H
+  H -- "approve" --> S
+  H -- "approve" --> L
+  H -- "approve" --> F
+  H -. "decline: hold cancelled,<br/>money flows back" .-> D
+```
+
+**The roadmap for money, step by step:**
+
+| Phase | Money in | Held as | Money out | Status |
+|---|---|---|---|---|
+| **Now (testnet)** | Faucet CKB into the treasury node | CKB in Fiber channels | Any node with a Fiber invoice, over the public network | **Working**, every payment hash in [Proof](#proof-on-fiber-testnet) |
+| **1 · Stable budgets** (months 1–2) | Stablecoins the agency's clients already pay them in | **Stablecoins on Fiber** (e.g. RUSD), so a 500 budget is 500 dollars, not a moving CKB price | Sellers and freelancers who accept Fiber invoices | Next build |
+| **2 · Local money in and out** (month 3, mainnet pilot) | Bank transfer or card through an **on-ramp partner** straight into the treasury | Stablecoins on Fiber | **Off-ramp partner** pays fiat-only sellers and lets the founder cash unused funds out to the company's bank, in the local currency | Partnerships, part of [go-to-market](#product-market-fit-and-go-to-market) |
+| **3 · Pay anywhere** (after pilot) | Same | Same | **Lightning merchants** through Fiber's Cross-Chain Hub; month-end export to Xero / QuickBooks | Roadmap |
+
+**What stays the same in every phase:** budgets are channel balances the network enforces, every spend is held until rules, AI or the founder approve, a decline returns the money instantly, and every payment leaves a Fiber receipt. **Honest gap today:** fiat on- and off-ramps are partner integrations we haven't built yet; Pocket currently moves money that is already on Fiber.
+
 ## Quick access
 
 | To check... | Go here |
