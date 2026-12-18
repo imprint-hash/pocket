@@ -6,6 +6,50 @@ Ramp and Brex built $10B+ businesses giving teams company cards with limits and 
 
 Live app: **https://pocket-fiber.vercel.app** (Fiber testnet, running 24/7)
 
+**Demo video (95s):** https://github.com/imprint-hash/pocket/releases/download/demo-video/pocket-demo.mp4
+
+## Try it in 60 seconds (for judges)
+
+Open **https://pocket-fiber.vercel.app**. One page shows the founder's dashboard and, on the right, a "Pay as a teammate" panel standing in for a teammate's phone. Every button below makes real Fiber testnet payments; watch the **Payment journey** rope at the top follow each one.
+
+1. **Routine** → **Pay with Pocket.** Ada pays 300 CKB to Figma. Rules pass, the AI approves, the seller is paid in about 3 seconds. The rope runs to *Seller paid*.
+2. **Looks off** → **Pay.** Kofi pays 1,400 CKB to Uber for "Weekend dinner with friends". Every rule passes, but the AI holds it as personal. It appears under **Needs you** with an *AI noticed* chip. Click **Decline**: the hold is cancelled and the money is back in Kofi's budget.
+3. **New seller** → **Pay.** A rule holds a first payment to an unknown seller. Click **Approve**: the seller is paid.
+4. **Over budget** → **Pay.** Kofi tries 9,000 CKB with a 3,000 budget. The Fiber node itself refuses to route it. Nothing moves.
+5. **Adjust budget** (Team budgets) → turn the dial → **Set budget.** The top-up or take-back is an instant Fiber payment.
+6. **Paste a Fiber invoice** from any node on the public testnet: Pocket holds it, you approve, and it is paid across the public network through `bottle.fiber.channel`.
+
+## Proof on Fiber testnet
+
+Real payments from the demo run (payment hashes from our `fnn` v0.10.1 nodes, shown as receipts in the app's Activity table):
+
+| Flow | Result | Fiber payment hash(es) |
+|---|---|---|
+| AI-approved spend (Ada → Figma, 300 CKB) | hold settled, seller paid | hold `0x1cce83b3…2cdb8e` → seller `0xc78c29f5…aff7e1` |
+| AI hold, founder declines (Kofi → Uber, 1,400 CKB) | hold cancelled, budget restored | `0x994a9bdb…5bff7ad` |
+| Overspend (Kofi → Google Ads, 9,000 CKB) | refused by the node: "Insufficient balance: max outbound liquidity" | `0xe38511bf…0ca624` (never sent) |
+| Pasted invoice from a node on another machine (25 CKB) | held, approved, routed via `bottle.fiber.channel`, fee 0.025 CKB | hold `0x322027af…87fe2c` → seller `0x60817b1b…674853` |
+| Seller unreachable after approval (Ada → PrintCo, 200 CKB) | automatic keysend refund to the teammate | hold `0x4bc06165…eaaf6` → refund `0x22d34d0e…4c6` |
+
+Channel funding transactions on CKB testnet (open in the [testnet explorer](https://testnet.explorer.nervos.org)):
+
+| Channel | Funding tx |
+|---|---|
+| Treasury ↔ Ada (19,900 CKB) | [`0xcf83ddc6…86b401`](https://testnet.explorer.nervos.org/transaction/0xcf83ddc65313c3fccd6c553b633f686f49227c20fc106a6694635cd1de86b401) |
+| Treasury ↔ Kofi (19,900 CKB) | [`0x6fb1c168…120446`](https://testnet.explorer.nervos.org/transaction/0x6fb1c168e7288500bf9f12e171f89799970688f20aa7beb79df546868b120446) |
+| Treasury ↔ test seller (29,900 CKB) | [`0x1ad6c721…caa41c`](https://testnet.explorer.nervos.org/transaction/0x1ad6c721c0606203eed9375c4abb8bb9dc156fa15b18e39e16e5c5782ccaa41c) |
+| Treasury ↔ `bottle.fiber.channel`, public (3,000 CKB) | [`0x13084ef4…68e960`](https://testnet.explorer.nervos.org/transaction/0x13084ef4710326b53218f4ea1210037b03a5849fdec5249780fcdba9bd68e960) |
+
+Node public keys: treasury `037465ec…a4f5`, Ada `027db31d…043f`, Kofi `031fc01a…0751`, test seller `02c6efc0…76e9`.
+
+## How the money and the decisions work (short version)
+
+- **Budget = channel balance.** The treasury opens a channel to each teammate and keysends their budget. The only way out of a teammate's node is that channel, so their node cannot send more than its side of it.
+- **Every spend is a hold.** The teammate pays a *hold invoice* created by the treasury (hash only). Pocket keeps the preimage. Status `Received` = money locked, nobody has it yet.
+- **Approve** = `settle_invoice` with the preimage, then the treasury pays the seller. If the seller can't be paid, Pocket refunds the teammate by keysend. **Decline** = `cancel_invoice`, the money flows back.
+- **Decisions, two layers.** (1) Hard rules in code: AI approval limit, the team's categories, first payment to a new seller, night hours, repeated payments to one seller. Any rule → held for the founder. (2) If every rule passes, the AI (Gemini) reviews the note, seller, role and usual amounts, and can only *hold*, never approve something a rule blocked. Every hold is labelled **Rule** or **AI noticed** with its reason, and every decision is logged.
+- **Who holds what.** Treasury node: company key and all preimages (only it can approve or decline). Teammate node: its own key, can only start payments up to its channel. Pocket server: RPC access, runs rules + AI. **Honest limit:** in this demo the teammate nodes run on our server; in production each runs on the teammate's phone (fiber-js), so only they can start a payment. Full detail in [Who holds what](#who-holds-what-security-and-custody) below.
+
 ## The problem
 
 Every growing team hits the same wall. Someone needs to pay for a Figma seat, an Uber to a client or an ad campaign. Founders have two bad choices:
