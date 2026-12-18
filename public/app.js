@@ -132,6 +132,18 @@ document.addEventListener('click', (e) => {
   }
 });
 $('refreshNotes').onclick = notes;
+let mode = 'seller';
+document.querySelectorAll('[data-mode]').forEach((b) => b.onclick = () => {
+  mode = b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('on', x === b));
+  $('sellerFields').hidden = mode !== 'seller'; $('invoiceFields').hidden = mode !== 'invoice';
+});
+$('invoice').oninput = async () => {
+  const v = $('invoice').value.trim(); const pv = $('invPreview');
+  if (v.length < 20) { pv.textContent = ''; return; }
+  try { const p = await api('/api/parse', { invoice: v }); pv.innerHTML = `<b>${fmt(p.amount)} CKB</b> · ${esc(p.description || 'no description')} · to node <span class="mono">${esc(p.payee.slice(0, 10))}…</span>`; }
+  catch (e) { pv.textContent = e.message; }
+};
 $('who').onchange = render;
 $('limit').oninput = () => ($('limitVal').textContent = fmt($('limit').value));
 $('limit').onchange = () => act(() => api('/api/policy', { aiAutoApproveMax: Number($('limit').value) }), null, 'Rule saved.');
@@ -142,7 +154,10 @@ $('payForm').onsubmit = (e) => {
   out.hidden = false;
   out.innerHTML = '<b>Paying…</b>Locking the money on Fiber and asking Pocket.';
   act(async () => {
-    const s = await api('/api/spend', { memberId: $('who').value, merchantId: $('merchant').value, amount: Number($('amount').value), note: $('note').value });
+    const body = { memberId: $('who').value, note: $('note').value };
+    if (mode === 'invoice') body.invoice = $('invoice').value.trim();
+    else Object.assign(body, { merchantId: $('merchant').value, amount: Number($('amount').value) });
+    const s = await api('/api/spend', body);
     out.innerHTML = {
       paid: `<b>Paid ✓</b>Pocket approved it: ${esc(s.ai?.reason)}`,
       awaiting: `<b>Waiting for approval</b>${esc(s.ai?.reason)} Your money is held, not spent.`,

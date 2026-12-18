@@ -164,3 +164,10 @@ button:disabled { opacity: .55; cursor: progress; }
 .steps b { display: inline-block; min-width: 82px; font-family: var(--display); font-weight: 600; }
 .how > .hint { display: block; margin-top: 12px; }
 .heldamt { color: var(--held); font-size: 12px; }
+.mode { display: flex; gap: 4px; background: #eef1ec; padding: 3px; border-radius: 10px; }
+.mode button { flex: 1; border: 0; background: transparent; color: #5d6b63; font-size: 13px; padding: 6px; }
+.mode button.on { background: #fff; color: #18211c; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+#sellerFields, #invoiceFields { display: grid; gap: 10px; }
+#sellerFields[hidden], #invoiceFields[hidden] { display: none; }
+#payForm textarea { border: 1px solid #d9dfd8; border-radius: 9px; padding: 8px 10px; background: #fff; color: #18211c; font: 12px/1.4 var(--mono); resize: vertical; word-break: break-all; }
+.inv-preview { font-size: 13px; color: #18211c; min-height: 1em; }

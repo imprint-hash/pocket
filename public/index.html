@@ -85,12 +85,24 @@
         <small id="myCap"></small>
       </div>
       <form id="payForm">
-        <label>Pay
-          <select id="merchant"></select>
-        </label>
-        <label>Amount (CKB)
-          <input id="amount" type="number" min="1" step="1" value="300" required>
-        </label>
+        <div class="mode" role="tablist">
+          <button type="button" class="on" data-mode="seller">Pay a seller</button>
+          <button type="button" data-mode="invoice">Paste a Fiber invoice</button>
+        </div>
+        <div id="sellerFields">
+          <label>Pay
+            <select id="merchant"></select>
+          </label>
+          <label>Amount (CKB)
+            <input id="amount" type="number" min="1" step="1" value="300">
+          </label>
+        </div>
+        <div id="invoiceFields" hidden>
+          <label>Fiber invoice (from any seller on the network)
+            <textarea id="invoice" rows="3" placeholder="fibt1…"></textarea>
+          </label>
+          <div class="inv-preview" id="invPreview"></div>
+        </div>
         <label>What for
           <input id="note" type="text" maxlength="80" placeholder="e.g. extra editor seat">
         </label>
@@ -117,7 +129,7 @@
   </aside>
 </main>
 
-<footer class="foot">Fiber Network testnet · amounts in test CKB · sellers are a test shop node · <a href="https://github.com/imprint-hash/pocket" target="_blank" rel="noopener">How it works</a></footer>
+<footer class="foot">Fiber Network testnet · amounts in test CKB · listed sellers are a test node · pasted invoices pay anyone on the public Fiber network · <a href="https://github.com/imprint-hash/pocket" target="_blank" rel="noopener">How it works</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/app.js" type="module"></script>
 </body>

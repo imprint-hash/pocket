@@ -123,13 +123,18 @@ async function keysend(from, to, amount, note) {
 }
 
 // ---------- AI controller ----------
+// A payment goes to a listed seller, or to any Fiber invoice a teammate pastes (an "external" seller on the public network).
+function merchantOf(spend) {
+  if (spend.payInvoice) return { id: 'inv:' + spend.payee, name: spend.merchantName, category: spend.category || 'Other', known: state.spends.some((x) => x.id !== spend.id && x.payee === spend.payee && x.status === 'paid') };
+  return MERCHANTS.find((m) => m.id === spend.merchantId);
+}
 function hardRules(spend, member) {
   const p = state.policy;
-  const merchant = MERCHANTS.find((m) => m.id === spend.merchantId);
+  const merchant = merchantOf(spend);
   const flags = [];
   if (spend.amount > p.aiAutoApproveMax) flags.push(`over the ${p.aiAutoApproveMax} CKB the AI may approve alone`);
   const allowed = p.allowedCategories[member.team] || [];
-  if (!allowed.includes(merchant.category)) flags.push(`${merchant.category} is outside ${member.team}'s categories`);
+  if (merchant.category !== 'Fiber invoice' && !allowed.includes(merchant.category)) flags.push(`${merchant.category} is outside ${member.team}'s categories`);
   if (!merchant.known) flags.push(`first payment to ${merchant.name}`);
   const h = new Date().getHours();
   if (h >= p.quietHours[0] && h < p.quietHours[1]) flags.push('made at night');
@@ -168,7 +173,7 @@ const TZ = process.env.COMPANY_TZ || 'UTC';
 async function decide(spend, member) {
   const { flags, merchant } = hardRules(spend, member);
   const past = state.spends.filter((s) => s.id !== spend.id && s.memberId === member.id && ['paid', 'declined', 'awaiting'].includes(s.status));
-  const same = past.filter((s) => s.merchantId === merchant.id && s.status === 'paid');
+  const same = past.filter((s) => (s.payee ? 'inv:' + s.payee : s.merchantId) === merchant.id && s.status === 'paid');
   const usual = same.length ? Math.round(same.reduce((a, s) => a + s.amount, 0) / same.length) : null;
   const when = new Date().toLocaleString('en-GB', { timeZone: TZ, weekday: 'long', hour: '2-digit', minute: '2-digit' });
   const history = past.slice(0, 10).map((s) => `${s.merchantName} ${s.amount} CKB "${s.note || ''}" (${s.status})`).join('; ') || 'none yet';
@@ -193,17 +198,37 @@ If nothing is off, verdict "fine". If something is off, verdict "concern" and sa
 // ---------- spend flow ----------
 // 1. company issues a HOLD invoice; 2. teammate's node pays it (budget locked, can't exceed channel);
 // 3. controller decides; approve -> settle + company pays the seller; refuse -> cancel, money returns.
-async function spend({ memberId, merchantId, amount, note }) {
+async function parseInvoice(invoice) {
+  invoice = String(invoice || '').trim().replace(/^fiber:/i, '');
+  if (!/^fibt[0-9a-z]+$/i.test(invoice) || invoice.length > 2000) throw new Error('That is not a Fiber testnet invoice (it should start with "fibt")');
+  const { invoice: inv } = await rpc('company', 'parse_invoice', { invoice });
+  const attrs = Object.assign({}, ...inv.data.attrs);
+  if (!inv.amount) throw new Error('This invoice has no amount');
+  if (attrs.udt_script) throw new Error('Pocket budgets are in CKB; this invoice asks for a token');
+  const expires = Number(BigInt(inv.data.timestamp)) + Number(BigInt(attrs.expiry_time || '0xe10')) * 1000;
+  if (expires < Date.now()) throw new Error('This invoice has expired');
+  const payee = attrs.payee_public_key || '';
+  const shop = await pubkey('shop').catch(() => '');
+  return { invoice, amount: ckb(inv.amount), description: attrs.description || '', payee, isOurShop: payee === shop };
+}
+
+async function spend({ memberId, merchantId, amount, note, invoice }) {
   const member = MEMBERS.find((m) => m.id === memberId);
-  const merchant = MERCHANTS.find((m) => m.id === merchantId);
+  let merchant, ext = null;
+  if (invoice) {
+    ext = await parseInvoice(invoice);
+    amount = ext.amount;
+    merchant = { id: 'inv', name: ext.description ? `“${ext.description.slice(0, 40)}”` : `Fiber node ${ext.payee.slice(0, 8)}…`, category: 'Fiber invoice', known: false };
+  } else merchant = MERCHANTS.find((m) => m.id === merchantId);
   amount = Number(amount);
   if (!member || !merchant || !(amount > 0) || amount > 1e6) throw new Error('bad request');
   const preimage = '0x' + randomBytes(32).toString('hex');
   const hash = '0x' + createHash('sha256').update(Buffer.from(preimage.slice(2), 'hex')).digest('hex');
   const s = {
     id: randomUUID().slice(0, 8), at: Date.now(), memberId, memberName: member.name, team: member.team,
-    merchantId, merchantName: merchant.name, category: merchant.category, amount, note: note || '',
+    merchantId: ext ? 'inv' : merchantId, merchantName: merchant.name, category: merchant.category, amount, note: note || '',
     hash, preimage, status: 'locking',
+    ...(ext ? { payInvoice: ext.invoice, payee: ext.payee } : {}),
   };
   state.spends.unshift(s);
   const inv = await rpc('company', 'new_invoice', {
@@ -250,10 +275,11 @@ async function settle(s, by) {
   let p = null, r = null;
   for (let i = 0; i < 3; i++) {
     try {
-      const vi = await rpc('shop', 'new_invoice', {
+      const invoiceToPay = s.payInvoice || (await rpc('shop', 'new_invoice', {
         amount: hex(s.amount), currency: 'Fibt', description: `${s.merchantName} order ${s.id}`, expiry: '0xe10', hash_algorithm: 'sha256',
-      });
-      r = await rpc('company', 'send_payment', { invoice: vi.invoice_address });
+      })).invoice_address;
+      r = await rpc('company', 'send_payment', { invoice: invoiceToPay, max_fee_rate: '0x5' });
+      s.route = (r.routers || []).flatMap((x) => x.nodes || []).length || undefined;
       p = await waitPayment('company', r.payment_hash);
       if (p.status === 'Success') break;
     } catch (e) { p = { status: 'Failed', failed_error: e.message }; }
@@ -384,6 +410,7 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/insights') return send(res, 200, await insights());
       if (req.method !== 'POST') return send(res, 404, { error: 'not found' });
       const b = await body(req);
+      if (url.pathname === '/api/parse') return send(res, 200, await parseInvoice(b.invoice));
       if (url.pathname === '/api/spend') return send(res, 200, publicSpend(await serial(() => spend(b))));
       if (url.pathname === '/api/resolve') return send(res, 200, publicSpend(await serial(() => resolve(b.id, b.action))));
       if (url.pathname === '/api/topup') return send(res, 200, await serial(() => topUp(b.memberId, Number(b.amount))));

@@ -77,6 +77,7 @@ A 15-person team on Pocket: $120 seats + $49 AI + 0.5% of about $20,000 monthly 
 | Overspend attempt | Route building fails: "Insufficient balance: max outbound liquidity …" | `send_payment` error |
 | Take back / move budget | Keysend teammate → treasury → other teammate | `send_payment { keysend }` |
 
+- **Public network:** the treasury has a public channel to `bottle.fiber.channel`, one of the official testnet nodes, so it can route to any reachable Fiber node. Pasted invoices are decoded with `parse_invoice` (amount, description, payee, expiry checked) and go through the same hold and approval flow.
 - **Stack:** four `fnn` v0.10.1 nodes on CKB testnet (treasury, two teammates, one seller), each with its own key. One small Node.js server (no dependencies) talks to them over JSON-RPC and serves the app.
 - **AI controller, two layers** (`decide` in `server.mjs`):
   1. **Rules** (code): AI approval limit, each team's categories, first payment to a new seller, night-time, repeated payments to one seller. If any rule fires, the payment is held for the founder. The AI cannot override this.
@@ -102,7 +103,8 @@ Pocket server    RPC access to the nodes      runs the rules + AI, keeps preimag
 
 | Real | Simulated |
 |---|---|
-| Four Fiber testnet nodes, real channels funded on CKB testnet | The "sellers" (Figma, Uber, Google Ads…) are one test Fiber node standing in for real merchants |
+| **Pay any Fiber invoice:** a teammate pastes an invoice from any node on the public testnet and Pocket pays it through the public network after approval. Tested: treasury → `bottle.fiber.channel` (public node) → a seller node on a different machine, invoice status `Paid`, fee 0.04 CKB | |
+| Four Fiber testnet nodes, real channels funded on CKB testnet | The listed sellers (Figma, Uber, Google Ads…) are one test Fiber node standing in for real merchants. Pasted invoices are paid to whoever issued them |
 | Every budget, hold, approval, decline, top-up, take-back and move is a real Fiber payment | Teammate wallets run on our server. In production each teammate's node would run on their phone (fiber-js) |
 | The overspend refusal comes from the Fiber node itself | Amounts are test CKB. Fiber stablecoins (RUSD) are on the roadmap |
 | AI reviews and summaries are live model calls | One company ("Northwind Studio") with two teammates |
