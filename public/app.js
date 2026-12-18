@@ -281,6 +281,12 @@ function render() {
     + `<div class="node"><b>Treasury in channels</b><span class="mono">${fmt(B.treasury.inChannels)} CKB</span></div>`;
 
   if (!pending) ropeFor(spends[0]);
+  const out = $('result'), mine = out.dataset.spend && spends.find((x) => x.id === out.dataset.spend);
+  if (mine && mine.status !== 'awaiting' && !out.classList.contains(mine.status)) { // keep the teammate's box in step after you decide
+    out.className = 'result ' + (mine.status === 'paid' ? 'paid' : 'refused');
+    out.innerHTML = { paid: `<b>Approved and paid ✓</b>${esc(mine.approvedBy || 'You')} approved it. The seller was paid over Fiber.`, declined: '<b>Declined</b>The hold was cancelled and the money went back to the budget.', refunded: '<b>Refunded</b>The seller could not be reached, so the money came back.' }[mine.status] || `<b>${esc(mine.status)}</b>`;
+    out.classList.add(mine.status);
+  }
 }
 
 async function notes() {
@@ -360,6 +366,7 @@ $('payForm').onsubmit = (e) => {
     let s;
     try { s = await api('/api/spend', body); }
     finally { clearTimeout(t1); clearTimeout(t2); pending = null; rope.key = ''; }
+    out.dataset.spend = s.id;
     out.className = 'result ' + s.status;
     out.innerHTML = {
       paid: `<b>Paid ✓</b>Pocket approved it: ${esc(s.ai?.reason)}`,

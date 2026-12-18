@@ -8,6 +8,30 @@ Live app: **https://pocket-fiber.vercel.app** (Fiber testnet, running 24/7)
 
 **Demo video (95s):** https://github.com/imprint-hash/pocket/releases/download/demo-video/pocket-demo.mp4
 
+## The use case: a remote team that can't get a company card
+
+Northwind is a 12-person design studio. The founder is in one country, the designers in three others, the sales lead travels. Every week the team needs to pay for things: a Figma seat for a new hire, an Uber to a client, a Google Ads push, a freelance illustrator, a print run.
+
+**Today they have two bad options:**
+
+- **One shared wallet or card.** Anyone can spend anything. Nobody knows who spent what until the founder goes through the history at month end, and one mistake or one leaked card can drain the account.
+- **The founder pays everything.** Every small purchase becomes a message: "can you pay this?". The founder is the bottleneck for 40 payments a month, and the team waits.
+
+**The tools that fix this aren't open to them.** Ramp and Brex solved it for US companies: each employee gets a card with a limit, a manager approves the odd ones, and software does the bookkeeping. But those cards need a US entity and a US bank, and fees and settlement delays make paying people across borders slow and costly. Millions of small, remote, cross-border and crypto-native teams are left with the shared wallet.
+
+**With Pocket:**
+
+| Moment | What happens | Why Fiber |
+|---|---|---|
+| Monday, the founder sets budgets | Ada (Design) gets 5,000, Kofi (Sales) gets 3,000 | Each budget is a Fiber channel; the network itself won't route more |
+| Ada buys a Figma seat, 300 | Approved by the AI in about 3 seconds, the seller is paid | Instant, near-zero-fee payment |
+| Kofi expenses a "weekend dinner with friends" as Uber, 1,400 | Every rule passes, but the AI flags it as personal and holds it. The founder taps Decline, and the money is back in Kofi's budget | A hold invoice locks the money without spending it, so a "no" costs nothing |
+| Kofi tries a 9,000 ad push | Refused before anything moves | The cap lives in the channel, not in an app setting |
+| Ada pays a freelancer in another country who sent a Fiber invoice | Held for approval, then paid across the public Fiber network | Pay anyone on Fiber, no bank, no borders |
+| Friday | Pocket explains the week in plain English and suggests moving Kofi's unused budget | Budget moves are instant payments |
+
+**The result:** the founder only sees the handful of payments that need a human. Everything routine is approved in seconds with a receipt, nothing can overspend, and a "no" never leaves money stuck with a seller. That is company-card control without a bank, a card, or a country requirement, and it only works this way because Fiber gives us instant payments, hold invoices and channel caps.
+
 ## Try it in 60 seconds (for judges)
 
 Open **https://pocket-fiber.vercel.app**. One page shows the founder's dashboard and, on the right, a "Pay as a teammate" panel standing in for a teammate's phone. Every button below makes real Fiber testnet payments; watch the **Payment journey** rope at the top follow each one.
