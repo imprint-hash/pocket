@@ -4,7 +4,7 @@
 
 Ramp and Brex built $10B+ businesses giving teams company cards with limits and approvals. Pocket does it on Fiber: every teammate spends from their own budget, an AI controller approves the routine and holds the unusual, and the network itself stops anyone going over.
 
-Live app: **http://13.53.176.84** (Fiber testnet, running 24/7)
+Live app: **https://pocket-fiber.vercel.app** (Fiber testnet, running 24/7)
 
 ## The problem
 
@@ -38,6 +38,7 @@ Pocket gives every teammate their own spending budget, and an AI controller runs
 
 - **Spend management is proven.** Ramp (valued above $10B) and Brex show businesses pay for limits, approvals and automatic bookkeeping. Ramp's main pitch is now "AI finance automation".
 - **Crypto company spending is growing fast.** Stablecoin-linked card spending reached about $4.5B in 2025, up 673% from 2024 (McKinsey and Artemis data). Visa runs 130+ stablecoin card programs and expects that to double in 2026. Reap and PhotonPay sell stablecoin corporate cards with limits.
+- **Where Pocket wins.** A card limit is a promise from a bank; a Pocket budget is a Fiber channel, so overspending isn't blocked by a rule, it simply can't route. Money waiting for approval is locked on the network, not spent and then clawed back. And the finance manager never sleeps: Pocket's AI approves the routine in seconds, holds the odd ones with a plain reason, and moves budgets between teams instantly at near-zero fees. Company-card control, without the bank, the card or the month-end chase.
 
 ## Product-market fit and user acquisition
 
