@@ -6,6 +6,8 @@
 
 **Live app:** https://pocket-fiber.vercel.app (Fiber testnet, running 24/7) · **Demo video (95s):** [pocket-demo.mp4](https://github.com/imprint-hash/pocket/releases/download/demo-video/pocket-demo.mp4) · **Pitch deck:** [10 slides (PDF)](docs/deck/Pocket-pitch-deck.pdf)
 
+**Fits the brief's areas:** **regional and cross-border payments** (teams and freelancers in any country, budgets moved in seconds at near-zero fees, no bank or US entity needed) and **merchant commerce** (teammates pay any seller who sends a Fiber invoice, routed over the public network).
+
 ## The pitch
 
 - **The problem.** A 12-person remote team either spends from one shared wallet (anyone can spend anything, nobody knows who spent what) or waits on the founder for every payment, around 40 a month.
