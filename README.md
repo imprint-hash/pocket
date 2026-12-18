@@ -8,6 +8,18 @@ Live app: **https://pocket-fiber.vercel.app** (Fiber testnet, running 24/7)
 
 **Demo video (95s):** https://github.com/imprint-hash/pocket/releases/download/demo-video/pocket-demo.mp4
 
+## Quick access
+
+| To check... | Go here |
+|---|---|
+| **Try it, no setup** | [pocket-fiber.vercel.app](https://pocket-fiber.vercel.app), then the [60-second walkthrough](#try-it-in-60-seconds-for-judges) |
+| **Demo video (95s)** | [pocket-demo.mp4](https://github.com/imprint-hash/pocket/releases/download/demo-video/pocket-demo.mp4) |
+| **Pitch deck (10 slides)** | [`docs/deck/Pocket-pitch-deck.pdf`](docs/deck/Pocket-pitch-deck.pdf) |
+| **The use case** | [A remote team that can't get a company card](#the-use-case-a-remote-team-that-cant-get-a-company-card) |
+| **It's real on Fiber** | [Proof table: payment hashes and channel funding txs](#proof-on-fiber-testnet) |
+| **Who we serve and how we reach them** | [Who it's for](#who-its-for) · [Go-to-market](#product-market-fit-and-go-to-market) |
+| **What's real vs simulated** | [Real and simulated](#what-is-real-and-what-is-simulated) |
+
 ## The use case: a remote team that can't get a company card
 
 Northwind is a 12-person design studio. The founder is in one country, the designers in three others, the sales lead travels. Every week the team needs to pay for things: a Figma seat for a new hire, an Uber to a client, a Google Ads push, a freelance illustrator, a print run.
@@ -98,9 +110,9 @@ Pocket gives every teammate their own spending budget, and an AI controller runs
 
 ## Who it's for
 
-**First users:** small, remote and crypto-native teams of 5 to 50 people (startups, agencies, DAOs, studios) that already hold funds on-chain and pay for software, ads, travel and contractors.
+**First customer:** remote creative and Web3 agencies of 5 to 30 people that already hold money on-chain (clients pay them in crypto or stablecoins) and pay many small things every week: software seats, ads, travel, print runs and freelancers in other countries. They feel the shared-wallet pain weekly, and corporate cards aren't open to them (no US entity, teammates in several countries).
 
-**Later:** any small business that wants company-card controls without a bank, and teams whose AI agents need a budget a human can trust.
+**Then:** any small business that wants company-card control without a bank, and teams whose AI agents need a budget a human can trust, using the same caps and controller.
 
 ## Market research
 
@@ -108,16 +120,29 @@ Pocket gives every teammate their own spending budget, and an AI controller runs
 - **Crypto company spending is growing fast.** Stablecoin-linked card spending reached about $4.5B in 2025, up 673% from 2024 (McKinsey and Artemis data). Visa runs 130+ stablecoin card programs and expects that to double in 2026. Reap and PhotonPay sell stablecoin corporate cards with limits.
 - **Where Pocket wins.** A card limit is a promise from a bank; a Pocket budget is a Fiber channel, so overspending isn't blocked by a rule, it simply can't route. Money waiting for approval is locked on the network, not spent and then clawed back. And the finance manager never sleeps: Pocket's AI approves the routine in seconds, holds the odd ones with a plain reason, and moves budgets between teams instantly at near-zero fees. Company-card control, without the bank, the card or the month-end chase.
 
-## Product-market fit and user acquisition
+## Product-market fit and go-to-market
 
-**Why now:** teams already keep money on-chain but still spend it through one shared wallet or by hand. Pocket is the missing controls layer.
+**Why they'll switch:** today their choice is a shared wallet (no control) or a founder who pays everything (no speed). Pocket gives both control and speed, and the founder only touches the few payments that need a human.
 
-**Getting users:**
-1. Crypto-native teams first: DAOs, Web3 studios and hackathon teams. They hold CKB or stablecoins today and feel the shared-wallet pain. We reach them through Nervos community channels, DAO tooling directories and grant programs.
-2. Agencies and remote teams that pay many contractors and tools.
-3. Partnerships with wallets and on/off-ramps so a team can fund Pocket from a bank transfer.
+**Reach (where these teams already are):**
+1. **Nervos ecosystem teams and grant recipients** as the first design partners: they hold CKB today and already use Fiber.
+2. **Web3 agency and freelancer communities** and job boards, where these teams hire and pay contractors.
+3. **Hackathon and DAO teams** that need to split and control prize or treasury money.
+4. **Partners:** wallets and on-ramps (fund the treasury from a bank transfer), and crypto-friendly accountants who recommend tools to their clients.
 
-**Signal we'll measure:** share of payments approved by the AI with no founder action (the time saved), and budgets created per team.
+**Onboard (target: five minutes):**
+1. The founder signs in and funds the treasury with stablecoins or CKB.
+2. Picks a template ("Agency", "Startup") that sets categories and the AI limit.
+3. Invites teammates with a link.
+4. The teammate opens the link on their phone; their wallet opens its budget channel and the first budget lands in seconds.
+
+**Engage (the weekly loop):** budgets refresh every Monday; routine payments are approved instantly with a receipt; on Friday Pocket explains the week and suggests one-tap budget moves; at month end the export goes to the accountant, who becomes a second user.
+
+**First 10 customers:** 15 founder interviews in the first two weeks, then 10 design-partner teams free for 3 months on mainnet, with a weekly check-in.
+
+**What we'll measure:** the share of payments approved with no founder action (time given back), founder minutes saved per week, and budgets created per team. **Honest status:** no customer interviews yet; this is the first milestone.
+
+**Pitch deck:** [`docs/deck/Pocket-pitch-deck.pdf`](docs/deck/Pocket-pitch-deck.pdf) (10 slides).
 
 ## Business model
 

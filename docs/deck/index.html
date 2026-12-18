@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+  :root { --navy:#1e2a4a; --navy2:#2a3963; --deep:#121a30; --gold:#c9a55c; --gold2:#e3c88d; --goldsoft:#f7f0e2; --canvas:#eceef2; --ink:#141b2e; --muted:#5f687d; --line:#dfe3ea; --ok:#2f7d5b; --oksoft:#e3f1ea; --stop:#b0402f; --stopsoft:#f8e4e0; }
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9dde5; color: var(--ink); font-family: Manrope, system-ui, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1920px; height: 1080px; margin: 0 auto 40px; position: relative; overflow: hidden; background: #fff; padding: 96px 120px 130px; display: flex; flex-direction: column; break-after: page; }
+  @media print { .slide { margin: 0; } body { background: #fff; } }
+  h1, h2, h3 { margin: 0; letter-spacing: -0.025em; }
+  h2 { font-size: 72px; line-height: 1.06; font-weight: 800; max-width: 1500px; text-wrap: balance; }
+  h3 { font-size: 36px; font-weight: 800; letter-spacing: -.015em; }
+  p { margin: 0; }
+  .serif { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; letter-spacing: 0; }
+  .kicker { font-size: 24px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 800; margin-bottom: 26px; }
+  .lead { font-size: 34px; line-height: 1.42; color: var(--muted); margin-top: 26px; max-width: 1400px; font-weight: 500; }
+  .foot { position: absolute; left: 120px; right: 120px; bottom: 44px; display: flex; justify-content: space-between; align-items: center; font-size: 21px; color: var(--muted); font-weight: 600; }
+  .foot .brand { display: flex; gap: 12px; align-items: center; font-family: "Cormorant Garamond", serif; font-size: 32px; color: var(--ink); }
+  .foot svg { width: 36px; height: 36px; }
+  .dark { background: radial-gradient(120% 120% at 90% 0%, var(--navy2) 0%, var(--navy) 45%, var(--deep) 100%); color: #fff; }
+  .dark .lead, .dark .foot { color: #aab3c9; } .dark .foot .brand { color: var(--gold2); }
+  .canvas { background: var(--canvas); }
+  .ring { position: absolute; border-radius: 50%; border: 2px solid rgba(201,165,92,.22); pointer-events: none; }
+  .grid { display: grid; gap: 36px; margin-top: 54px; }
+  .card { background: #fff; border-radius: 28px; padding: 40px; }
+  .canvas .card { box-shadow: 0 1px 0 rgba(20,27,46,.05); }
+  .dark .card { background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.12); }
+  .card p { font-size: 26px; line-height: 1.45; color: var(--muted); margin-top: 14px; font-weight: 500; }
+  .dark .card p { color: #aab3c9; }
+  .tag { display: inline-block; padding: 7px 18px; border-radius: 999px; font-size: 20px; font-weight: 800; letter-spacing: .02em; }
+  .tag.bad { background: var(--stopsoft); color: var(--stop); } .tag.good { background: var(--oksoft); color: var(--ok); } .tag.gold { background: var(--goldsoft); color: #8a6420; }
+  .shot { border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px -30px rgba(20,27,46,.45); background: #fff; }
+  .shot img { display: block; width: 100%; }
+  table { border-collapse: collapse; width: 100%; font-size: 26px; }
+  th { text-align: left; font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 0 24px 16px 0; font-weight: 800; }
+  td { padding: 20px 24px 20px 0; border-top: 1.5px solid var(--line); vertical-align: top; line-height: 1.35; font-weight: 500; }
+  td b { font-weight: 800; }
+  .steps { display: flex; gap: 16px; margin-top: 44px; }
+  .steps .st { flex: 1; background: var(--goldsoft); border-radius: 24px; padding: 28px 26px; }
+  .steps .st i { font-style: normal; font-weight: 800; font-size: 20px; color: #8a6420; letter-spacing: .08em; }
+  .steps .st b { display: block; font-size: 29px; margin-top: 8px; letter-spacing: -.01em; }
+  .steps .st span { display: block; font-size: 22px; color: var(--muted); margin-top: 8px; line-height: 1.4; font-weight: 500; }
+  .big { font-size: 112px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .gold { color: var(--gold); } .navy { color: var(--navy); }
+  ul.clean { list-style: none; padding: 0; margin: 0; }
+  ul.clean li { font-size: 28px; line-height: 1.4; padding: 16px 0 16px 44px; position: relative; font-weight: 500; color: #2c3447; }
+  ul.clean li::before { content: ""; position: absolute; left: 0; top: 29px; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); }
+  .dark ul.clean li { color: #dfe4ef; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+</style>
+</head>
+<body>
+
+<!-- 1 Title -->
+<section class="slide dark">
+  <div class="ring" style="width:1100px;height:1100px;right:-380px;top:-420px"></div>
+  <div class="ring" style="width:640px;height:640px;right:-80px;top:-180px"></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="kicker">Fiber Network · Show Me the Use Case</div>
+    <h1 class="serif" style="font-size:230px;line-height:.9;background:linear-gradient(180deg,#f3e0b0,#c9a55c 55%,#9c7a3a);-webkit-background-clip:text;background-clip:text;color:transparent">Pocket</h1>
+    <h2 style="font-size:68px;margin-top:34px;max-width:1400px">Company-card control for the teams banks left out.</h2>
+    <p class="lead" style="max-width:1300px">Every teammate gets a budget the Fiber network itself caps. An AI finance controller approves the routine in seconds and holds the unusual for the founder.</p>
+  </div>
+  <div class="foot"><span>pocket-fiber.vercel.app · github.com/imprint-hash/pocket</span><span>Live on Fiber testnet</span></div>
+</section>
+
+<!-- 2 Problem -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h2>A 12-person remote team spends from one shared wallet, or waits on the founder for every payment.</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="card" style="background:var(--canvas)"><span class="tag bad">Option 1</span><h3 style="margin-top:22px">Share one wallet or card</h3><p>Anyone can spend anything. Nobody knows who spent what until month end, and one mistake or one leaked card can drain the account.</p></div>
+    <div class="card" style="background:var(--canvas)"><span class="tag bad">Option 2</span><h3 style="margin-top:22px">The founder pays everything</h3><p>Every Figma seat, client Uber and freelancer becomes a "can you pay this?" message. Around 40 a month. The founder is the bottleneck and the team waits.</p></div>
+  </div>
+  <p class="lead" style="margin-top:44px">Ramp and Brex fixed this with per-employee cards, limits and approvals, and built $10B+ companies doing it. But they need a <b style="color:var(--ink)">US entity and a US bank</b>. Small remote, cross-border and crypto-native teams are left with the shared wallet.</p>
+  <div class="foot"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1e2a4a"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket</span><span>2</span></div>
+</section>
+
+<!-- 3 Who -->
+<section class="slide canvas">
+  <div class="kicker">Who we serve first</div>
+  <h2>Remote creative and Web3 agencies of 5 to 30 people that already hold money on-chain.</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><h3>They feel it weekly</h3><p>They pay many small things: software seats, ads, travel, print runs, and freelancers in other countries.</p></div>
+    <div class="card"><h3>They're already on-chain</h3><p>Clients pay them in crypto or stablecoins, so the money is already in a wallet, just with no controls on it.</p></div>
+    <div class="card"><h3>Banks don't fit them</h3><p>No US entity, teammates in several countries, slow and costly cross-border transfers. Corporate cards aren't an option.</p></div>
+  </div>
+  <div class="card" style="margin-top:36px;display:flex;gap:40px;align-items:center">
+    <span class="tag gold" style="font-size:22px;white-space:nowrap">Then</span>
+    <p style="margin:0;font-size:27px">Any small business that wants company-card control without a bank, and teams whose <b style="color:var(--ink)">AI agents</b> need a budget a human can trust, using the same caps and controller.</p>
+  </div>
+  <div class="foot"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1e2a4a"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket</span><span>3</span></div>
+</section>
+
+<!-- 4 Solution -->
+<section class="slide">
+  <div class="kicker">The product</div>
+  <h2>Budgets the network enforces. An AI controller that runs them.</h2>
+  <div class="steps" style="margin-top:36px">
+    <div class="st"><i>1 · BUDGET</i><b>A Fiber channel per teammate</b><span>Their side of the channel is the budget. The network won't route more.</span></div>
+    <div class="st"><i>2 · PAY</i><b>Every spend is held first</b><span>A hold invoice locks the money. Nobody has it yet.</span></div>
+    <div class="st"><i>3 · DECIDE</i><b>Rules, then AI</b><span>Routine is approved in seconds. Anything odd is held with a plain reason.</span></div>
+    <div class="st"><i>4 · SETTLE</i><b>Approve or decline</b><span>Approve pays the seller. Decline cancels the hold and the money flows back.</span></div>
+  </div>
+  <div class="shot" style="margin-top:30px;width:1180px;align-self:center"><img src="img/journey.png" alt="Payment journey rope showing a payment held at AI review"></div>
+  <div class="foot"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1e2a4a"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket</span><span>4</span></div>
+</section>
+
+<!-- 5 The AI moment -->
+<section class="slide canvas">
+  <div class="kicker">The moment that sells it</div>
+  <h2>Every rule passed. The AI still caught it.</h2>
+  <p class="lead">Kofi expensed a 1,400 CKB "weekend dinner with friends" as Uber travel. Under the AI limit, an approved seller, his own category. Pocket's AI read it like a finance manager and held it. The founder tapped Decline and the money went straight back to Kofi's budget.</p>
+  <div class="shot" style="margin-top:44px"><img src="img/needs.png" alt="Needs you card with AI noticed chip"></div>
+  <p style="margin-top:30px;font-size:24px;color:var(--muted);font-weight:600">Safety by design: hard rules run in code first. The AI can only make Pocket stricter, never approve what a rule blocked.</p>
+  <div class="foot"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1e2a4a"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket</span><span>5</span></div>
+</section>
+
+<!-- 6 Why Fiber -->
+<section class="slide">
+  <div class="kicker">Why it has to be Fiber</div>
+  <h2>A card limit is a bank's promise. A Pocket budget is a channel.</h2>
+  <table style="margin-top:50px">
+    <tr><th style="width:26%">Need</th><th style="width:37%">Corporate card</th><th>Pocket on Fiber</th></tr>
+    <tr><td><b>Hard limit</b></td><td>Software rule at the issuer</td><td><b>Channel balance.</b> Overspend can't route; the node refuses it</td></tr>
+    <tr><td><b>Approval</b></td><td>Charge first, claw back later</td><td><b>Hold invoice.</b> Locked, not spent, until approved. A "no" costs nothing</td></tr>
+    <tr><td><b>Speed and cost</b></td><td>Days to settle, FX and card fees</td><td><b>Seconds,</b> near-zero fees, budgets moved instantly</td></tr>
+    <tr><td><b>Who can join</b></td><td>US entity and bank account</td><td><b>Any team, any country.</b> Pay anyone who sends a Fiber invoice</td></tr>
+  </table>
+  <div class="foot"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1e2a4a"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket</span><span>6</span></div>
+</section>
+
+<!-- 7 GTM: reach, onboard, engage -->
+<section class="slide canvas">
+  <div class="kicker">Go to market</div>
+  <h2>Reach them where they already work. Onboard in five minutes.</h2>
+  <div class="grid" style="grid-template-columns:1fr 1.15fr 1fr;margin-top:46px">
+    <div class="card"><span class="tag gold">Reach</span>
+      <ul class="clean" style="margin-top:14px"><li style="font-size:24px">Nervos ecosystem teams and grant recipients as design partners</li><li style="font-size:24px">Web3 agency and freelancer communities</li><li style="font-size:24px">Hackathon teams splitting prize money</li><li style="font-size:24px">Wallet, on-ramp and crypto-accountant partners</li></ul></div>
+    <div class="card"><span class="tag gold">Onboard</span>
+      <ul class="clean" style="margin-top:14px"><li style="font-size:24px">Founder funds the treasury with stablecoins or CKB</li><li style="font-size:24px">Picks a template: "Agency", "Startup"</li><li style="font-size:24px">Invites teammates with a link</li><li style="font-size:24px">Teammate's phone wallet opens its budget channel; the first budget lands in seconds</li></ul></div>
+    <div class="card"><span class="tag gold">Engage</span>
+      <ul class="clean" style="margin-top:14px"><li style="font-size:24px">Budgets refresh every Monday</li><li style="font-size:24px">Instant approvals, receipts on every payment</li><li style="font-size:24px">Friday notes with one-tap budget moves</li><li style="font-size:24px">Month-end export, so the accountant joins too</li></ul></div>
+  </div>
+  <div class="foot"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1e2a4a"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket</span><span>7</span></div>
+</section>
+
+<!-- 8 Business model -->
+<section class="slide">
+  <div class="kicker">Business model</div>
+  <h2>Cheaper than one hour a week of a finance assistant.</h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:56px">
+    <div class="card" style="background:var(--canvas)"><div class="big navy">$8</div><p>per seat per month</p></div>
+    <div class="card" style="background:var(--canvas)"><div class="big navy">$49</div><p>per company per month for the AI controller</p></div>
+    <div class="card" style="background:var(--canvas)"><div class="big navy">0.5%</div><p>on payments to sellers, network fees passed at cost</p></div>
+  </div>
+  <div class="card" style="margin-top:36px;background:var(--goldsoft);display:flex;align-items:center;gap:40px">
+    <div class="big gold" style="font-size:96px">≈$270</div>
+    <p style="margin:0;font-size:28px;color:#2c3447">a month for a 15-person team: $120 seats, $49 AI, and 0.5% of about $20,000 of monthly spend. The founder gets back the hours spent approving and chasing payments.</p>
+  </div>
+  <div class="foot"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1e2a4a"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket</span><span>8</span></div>
+</section>
+
+<!-- 9 Proof + honesty -->
+<section class="slide canvas">
+  <div class="kicker">Where we are</div>
+  <h2>Working on Fiber testnet. Not yet tested with real teams.</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:46px">
+    <div class="card"><span class="tag good">Real today</span>
+      <ul class="clean" style="margin-top:12px"><li style="font-size:24px">Five fnn v0.10.1 nodes, funded channels on CKB testnet, public channel to bottle.fiber.channel</li><li style="font-size:24px">Holds, approvals, declines, refunds, top-ups and moves are real Fiber payments, each with its hash</li><li style="font-size:24px">Overspend refused by the node itself</li><li style="font-size:24px">Any pasted Fiber invoice paid across the public network</li></ul></div>
+    <div class="card"><span class="tag bad">Not yet</span>
+      <ul class="clean" style="margin-top:12px"><li style="font-size:24px">Teammate wallets run on our server; on phones with fiber-js next</li><li style="font-size:24px">Test CKB, not stablecoins; test seller stands in for merchants</li><li style="font-size:24px">No customer interviews yet: 15 founder interviews and 10 design-partner teams are the first milestone</li><li style="font-size:24px">AI accuracy to be measured on real spending</li></ul></div>
+  </div>
+  <div class="foot"><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#1e2a4a"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket</span><span>9</span></div>
+</section>
+
+<!-- 10 Next -->
+<section class="slide dark">
+  <div class="ring" style="width:1000px;height:1000px;right:-360px;bottom:-520px"></div>
+  <div class="kicker">What's next</div>
+  <h2>Ten design-partner teams in 90 days.</h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:56px">
+    <div class="card"><h3 class="gold" style="color:var(--gold2)">Month 1</h3><p>15 founder interviews. Teammate wallets on phones with fiber-js.</p></div>
+    <div class="card"><h3 style="color:var(--gold2)">Month 2</h3><p>Stablecoin budgets on Fiber. Xero and QuickBooks export.</p></div>
+    <div class="card"><h3 style="color:var(--gold2)">Month 3</h3><p>Mainnet pilot with 10 teams, free for 3 months, measured weekly.</p></div>
+    <div class="card"><h3 style="color:var(--gold2)">Then</h3><p>Pay Lightning merchants via Fiber's Cross-Chain Hub. Budgets for AI agents.</p></div>
+  </div>
+  <p class="lead" style="margin-top:50px">The number we'll watch: the share of payments approved with no founder action. That is the time we give back.</p>
+  <div class="foot"><span>Try it: pocket-fiber.vercel.app · Code: github.com/imprint-hash/pocket</span><span class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#2a3963"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z" fill="none" stroke="#c9a55c" stroke-width="2.6"/></svg>Pocket · imprint-hash</span></div>
+</section>
+
+</body>
+</html>
