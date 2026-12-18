@@ -1,12 +1,22 @@
 # Pocket
 
-**Team spending budgets on Fiber Network, run by an AI finance controller.**
+[![Pocket: company-card control for the teams banks left out](docs/deck/slides/cover.png)](docs/deck/Pocket-pitch-deck.pdf)
 
-Ramp and Brex built $10B+ businesses giving teams company cards with limits and approvals. Pocket does it on Fiber: every teammate spends from their own budget, an AI controller approves the routine and holds the unusual, and the network itself stops anyone going over.
+**Company-card control for the teams banks left out.** Team spending budgets on Fiber Network, run by an AI finance controller.
 
-Live app: **https://pocket-fiber.vercel.app** (Fiber testnet, running 24/7)
+**Live app:** https://pocket-fiber.vercel.app (Fiber testnet, running 24/7) · **Demo video (95s):** [pocket-demo.mp4](https://github.com/imprint-hash/pocket/releases/download/demo-video/pocket-demo.mp4) · **Pitch deck:** [10 slides (PDF)](docs/deck/Pocket-pitch-deck.pdf)
 
-**Demo video (95s):** https://github.com/imprint-hash/pocket/releases/download/demo-video/pocket-demo.mp4
+## The pitch
+
+- **The problem.** A 12-person remote team either spends from one shared wallet (anyone can spend anything, nobody knows who spent what) or waits on the founder for every payment, around 40 a month.
+- **Who's left out.** Ramp and Brex fixed this with per-employee cards, limits and approvals, and built $10B+ companies doing it. But they need a US entity and a US bank. Small remote, cross-border and crypto-native teams are stuck with the shared wallet.
+- **Who we serve first.** Remote creative and Web3 agencies of 5 to 30 people that already hold money on-chain and pay software, ads, travel and freelancers in other countries every week.
+- **The product.** Every teammate gets a budget that is a Fiber channel, so the network itself caps it. Every spend is held first in a hold invoice. Hard rules run, then an AI controller approves the routine in seconds and holds the unusual with a plain reason. The founder taps Approve (the seller is paid) or Decline (the money flows back).
+- **The moment that sells it.** Kofi expensed a 1,400 CKB "weekend dinner with friends" as Uber travel. Every rule passed. The AI still caught it as personal and held it. One tap on Decline and the money was back in his budget, because it was locked, never spent.
+- **Why it has to be Fiber.** A card limit is a bank's promise; a Pocket budget is a channel. Overspend can't route, approval doesn't mean charge-then-claw-back, payments settle in seconds at near-zero fees, and any team in any country can join and pay anyone who sends a Fiber invoice.
+- **Go to market.** Nervos ecosystem teams as the first design partners, then Web3 agency and freelancer communities, DAO and hackathon teams, and wallet, on-ramp and accountant partners. Five-minute onboarding: fund the treasury, pick a template, invite teammates by link.
+- **Business model.** $8 per seat, $49 a month for the AI controller, 0.5% on seller payments: about $270 a month for a 15-person team, cheaper than one hour a week of a finance assistant.
+- **Where we are.** Working end to end on Fiber testnet, with every payment hash below. Not yet tested with real teams: 15 founder interviews and 10 design-partner teams in 90 days are the next milestone.
 
 ## Quick access
 
