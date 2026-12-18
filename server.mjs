@@ -143,10 +143,19 @@ function hardRules(spend, member) {
   return { flags, merchant };
 }
 
+const MODELS = [GEMINI_MODEL, ...(process.env.GEMINI_FALLBACK || 'gemini-flash-lite-latest').split(',')];
 async function gemini(prompt, schemaHint) {
   if (!GEMINI_KEY) return null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const out = await geminiOnce(prompt, schemaHint, MODELS[Math.min(attempt, MODELS.length - 1)]);
+    if (out) return out;
+    await sleep(800);
+  }
+  return null;
+}
+async function geminiOnce(prompt, schemaHint, model) {
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`, {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_KEY}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -184,6 +193,7 @@ Payment: ${spend.amount} CKB to ${merchant.name} (category ${merchant.category})
 Their usual payment to ${merchant.name}: ${usual ? usual + ' CKB' : 'no history'}. Their recent payments: ${history}.
 Rules that fired: ${flags.length ? flags.join('; ') : 'none'}.
 Look for: a note that doesn't match the seller or the person's job, spending that looks personal rather than business, an amount far above their usual for this seller, a missing or vague note on a larger amount, or a pattern like splitting one purchase into several.
+Having no payment history is NOT a concern on its own, and listed sellers (Figma, Notion, Google Ads, Uber, Hetzner Cloud, PrintCo) are approved company vendors. Hold only for a clear, specific problem you can name. Most routine payments are fine.
 If nothing is off, verdict "fine". If something is off, verdict "concern" and say exactly what in "concern" (max 14 words, plain English, name the numbers).
 "reason": one short sentence a busy founder reads in 3 seconds explaining the payment and your view.`,
     '{"verdict":"fine|concern","concern":"string","reason":"string"}'
@@ -318,7 +328,8 @@ async function balances() {
   const out = {};
   for (const m of MEMBERS) {
     const c = await channelWith(m.node, 'company').catch(() => null);
-    out[m.id] = c ? { available: ckb(c.local_balance) - ckb(c.offered_tlc_balance || '0x0'), held: ckb(c.offered_tlc_balance || '0x0'), capacity: ckb(c.local_balance) + ckb(c.remote_balance), channelId: c.channel_id, outpoint: c.channel_outpoint } : null;
+    const held = state.spends.filter((x) => x.memberId === m.id && ['locking', 'held', 'awaiting'].includes(x.status)).reduce((a, x) => a + x.amount, 0);
+    out[m.id] = c ? { available: ckb(c.local_balance) - held, held, capacity: ckb(c.local_balance) + ckb(c.remote_balance), channelId: c.channel_id, outpoint: c.channel_outpoint } : null;
   }
   const shop = await channelWith('company', 'shop').catch(() => null);
   out.treasury = { inChannels: 0 };

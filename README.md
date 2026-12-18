@@ -38,7 +38,6 @@ Pocket gives every teammate their own spending budget, and an AI controller runs
 
 - **Spend management is proven.** Ramp (valued above $10B) and Brex show businesses pay for limits, approvals and automatic bookkeeping. Ramp's main pitch is now "AI finance automation".
 - **Crypto company spending is growing fast.** Stablecoin-linked card spending reached about $4.5B in 2025, up 673% from 2024 (McKinsey and Artemis data). Visa runs 130+ stablecoin card programs and expects that to double in 2026. Reap and PhotonPay sell stablecoin corporate cards with limits.
-- **Nobody does this on Fiber or Lightning.** We searched GitHub and the other hackathon entries. Alby Hub has Lightning "sub-wallets", but Alby's own guide says they are internal bookkeeping and "not a hard guarantee". Some Fiber projects give AI agents spending caps; none give human teams budgets with an AI controller that approves, holds, moves and explains.
 
 ## Product-market fit and user acquisition
 

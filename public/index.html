@@ -5,131 +5,223 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket</title>
 <meta name="description" content="Team spending budgets on Fiber Network, run by an AI finance controller.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4f3c'/%3E%3Cpath d='M9 10h14v8a7 7 0 0 1-14 0z' fill='none' stroke='%23eef3ee' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231e2a4a'/%3E%3Cpath d='M9 9h14v8.5a7 7 0 0 1-14 0z' fill='none' stroke='%23c9a55c' stroke-width='2.6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="bar">
-  <div class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 10h14v8a7 7 0 0 1-14 0z"/></svg>
-    <span>Pocket</span>
-  </div>
-  <div class="company">Northwind Studio · finance</div>
-  <div class="live" id="live"><i></i><span>Connecting to Fiber…</span></div>
-</header>
-
-<main class="wrap">
-  <section class="col-main">
-    <div class="hello">
-      <h1>Team spending, handled.</h1>
-      <p>Ramp and Brex built $10B+ businesses giving teams company cards with limits. Pocket does it on Fiber: every teammate spends from their own budget, an AI controller approves the routine and holds the unusual for you, and the network itself stops anyone going over.</p>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M9 9h14v8.5a7 7 0 0 1-14 0z"/></svg>
+      <span>Pocket</span>
     </div>
-
-    <div class="stats" id="stats"></div>
-
-    <article class="card needs" id="needsCard">
-      <header><h2>Needs you</h2><span class="hint">Money is locked on Fiber until you decide</span></header>
-      <div id="needs"></div>
-    </article>
-
-    <article class="card">
-      <header><h2>Team budgets</h2><span class="hint">Each budget is a live Fiber channel. It cannot be overspent.</span></header>
-      <div id="team"></div>
-    </article>
-
-    <article class="card notes">
-      <header><h2>Pocket's notes</h2><button class="ghost" id="refreshNotes">Refresh</button></header>
-      <p class="summary" id="summary">Reading this week's payments…</p>
-      <div id="suggest"></div>
-    </article>
-
-    <article class="card">
-      <header><h2>How Pocket decides</h2></header>
-      <label class="rule">
-        <span>Pocket may approve a payment on its own up to</span>
-        <span class="limit"><input type="range" id="limit" min="0" max="5000" step="100"><b id="limitVal"></b> CKB</span>
-      </label>
-      <ul class="rules-list">
-        <li>Only in each team's own categories (Design: software, supplies · Sales: travel, marketing, software)</li>
-        <li>First payment to a new seller → asks you</li>
-        <li>Night-time or repeated payments to one seller → asks you</li>
-        <li>These rules run in code. The AI cannot talk its way past them.</li>
-      </ul>
-      <p class="layer"><span class="chip ai">AI review</span> When every rule passes, the AI still reads the payment like a finance manager would: does the note match the seller and the person's job, does it look personal, is it far above what they usually pay, is one purchase being split? If something is off it holds the money and tells you why. The AI can only make Pocket stricter, never looser.</p>
-    </article>
-
-    <article class="card how">
-      <header><h2>How the money moves</h2><span class="hint">Every arrow is a real Fiber payment</span></header>
-      <ol class="steps">
-        <li><b>Budget</b> The company treasury opens a Fiber channel to each teammate and sends their budget across it. The teammate's side of the channel is the budget: the network will not route more than that.</li>
-        <li><b>Pay</b> The teammate pays a <i>hold invoice</i> from the treasury. Their money is locked in the channel, but nobody can take it until the secret (preimage) is revealed. Pocket keeps that secret.</li>
-        <li><b>Decide</b> Rules + AI review. Approve → Pocket reveals the secret, the treasury receives the money and pays the seller. Decline → the hold is cancelled and the money flows back.</li>
-        <li><b>Rebalance</b> Top-ups, take-backs and moves between teams are instant keysend payments over the same channels.</li>
-      </ol>
-      <p class="hint">Testnet demo: teammate wallets run on Pocket's server today; on the roadmap each teammate's node runs on their own phone (fiber-js), so only they can start a payment.</p>
-    </article>
-  </section>
-
-  <aside class="col-side">
-    <article class="phone" aria-label="Teammate app">
-      <div class="phone-top">
-        <span>Teammate view</span>
-        <select id="who"></select>
-      </div>
-      <div class="phone-bal">
-        <small>Your budget</small>
-        <strong id="myBal">—</strong>
-        <small id="myCap"></small>
-      </div>
-      <form id="payForm">
-        <div class="mode" role="tablist">
-          <button type="button" class="on" data-mode="seller">Pay a seller</button>
-          <button type="button" data-mode="invoice">Paste a Fiber invoice</button>
-        </div>
-        <div id="sellerFields">
-          <label>Pay
-            <select id="merchant"></select>
-          </label>
-          <label>Amount (CKB)
-            <input id="amount" type="number" min="1" step="1" value="300">
-          </label>
-        </div>
-        <div id="invoiceFields" hidden>
-          <label>Fiber invoice (from any seller on the network)
-            <textarea id="invoice" rows="3" placeholder="fibt1…"></textarea>
-          </label>
-          <div class="inv-preview" id="invPreview"></div>
-        </div>
-        <label>What for
-          <input id="note" type="text" maxlength="80" placeholder="e.g. extra editor seat">
-        </label>
-        <button type="submit" id="payBtn">Pay with Pocket</button>
-        <div class="quick">
-          <button type="button" data-q="ada,figma,300,Extra editor seat for the new hire">Routine</button>
-          <button type="button" data-q="kofi,uber,1400,Weekend dinner with friends">Looks off</button>
-          <button type="button" data-q="ada,printco,2500,Brand posters">New seller</button>
-          <button type="button" data-q="kofi,googleads,9000,Big ad push">Over budget</button>
-        </div>
-      </form>
-      <div class="result" id="result" hidden></div>
-    </article>
-
-    <article class="card feed">
-      <header><h2>Activity</h2></header>
-      <ol id="events"></ol>
-    </article>
-
-    <article class="card proof">
-      <header><h2>On the network</h2></header>
-      <div id="nodes"></div>
-    </article>
+    <nav>
+      <p class="nav-h">Main menu</p>
+      <a href="#top" class="on"><i>◫</i>Overview</a>
+      <a href="#needsCard"><i>◷</i>Approvals <b class="badge" id="navBadge" hidden></b></a>
+      <a href="#teamCard"><i>◎</i>Team budgets</a>
+      <a href="#activity"><i>≡</i>Activity</a>
+      <a href="#rules"><i>⚖</i>Rules &amp; AI</a>
+      <p class="nav-h">Network</p>
+      <a href="#how"><i>⇄</i>How money moves</a>
+      <a href="#nodes"><i>◈</i>Fiber nodes</a>
+      <a href="https://github.com/imprint-hash/pocket" target="_blank" rel="noopener"><i>↗</i>Docs &amp; code</a>
+    </nav>
+    <div class="side-foot">
+      <div class="live" id="live"><i></i><span>Connecting…</span></div>
+      <small>Fiber Network testnet</small>
+    </div>
   </aside>
-</main>
 
-<footer class="foot">Fiber Network testnet · amounts in test CKB · listed sellers are a test node · pasted invoices pay anyone on the public Fiber network · <a href="https://github.com/imprint-hash/pocket" target="_blank" rel="noopener">How it works</a></footer>
+  <main id="top">
+    <header class="top">
+      <div>
+        <h1>Welcome back, Northwind Studio</h1>
+        <p>Your team's spending, run by Pocket's AI controller on Fiber.</p>
+      </div>
+      <div class="top-r">
+        <a class="ico" href="#needsCard" aria-label="Approvals"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="bellDot" hidden></b></a>
+        <div class="me">NS</div>
+      </div>
+    </header>
+
+    <section class="row1">
+      <div class="intro">
+        <h2>Company treasury</h2>
+        <p>Every teammate spends from a budget the Fiber network itself caps. Pocket approves the routine and holds the unusual for you.</p>
+        <div class="stat small"><small>In team budgets</small><b id="sBudgets">—</b><span class="pill up">capped by Fiber</span></div>
+      </div>
+      <div class="ccard">
+        <div class="ccard-top"><span class="ccard-logo">Pocket</span><span class="ccard-tag">TREASURY</span></div>
+        <div class="ccard-num mono" id="cardNum">•••• •••• •••• ••••</div>
+        <div class="ccard-bot">
+          <div><small>Northwind Studio · in Fiber channels</small><b id="cardBal">— CKB</b></div>
+          <span class="fiber-mark" title="Fiber Network"><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="stat"><small>Paid this week</small><b id="sPaid">0</b><span class="pill" id="sPaidAmt">0 CKB</span></div>
+        <div class="stat"><small>Approved by AI</small><b id="sAuto">—</b><span class="pill up">no waiting</span></div>
+        <div class="stat"><small>Stopped by network</small><b id="sStop">0</b><span class="pill down">over budget</span></div>
+      </div>
+    </section>
+
+    <article class="card journey" id="journey">
+      <div class="j-head">
+        <div>
+          <h3>Payment journey</h3>
+          <p class="hint" id="jCaption">Waiting for the next payment…</p>
+        </div>
+        <div class="j-state" id="jState"></div>
+      </div>
+      <svg class="rope" id="rope" viewBox="0 0 1200 250" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <radialGradient id="glow"><stop offset="0" stop-color="#ffe7a8"/><stop offset=".45" stop-color="#c9a55c" stop-opacity=".9"/><stop offset="1" stop-color="#c9a55c" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path id="ropeBase" class="rope-base" d="M70 160 C 200 160, 200 100, 330 100 S 470 160, 600 160 C 690 160, 700 60, 760 70 C 815 80, 790 140, 750 125 C 715 112, 760 100, 860 100 S 1010 150, 1130 145"/>
+        <path id="ropeDone" class="rope-done" d="M70 160 C 200 160, 200 100, 330 100 S 470 160, 600 160 C 690 160, 700 60, 760 70 C 815 80, 790 140, 750 125 C 715 112, 760 100, 860 100 S 1010 150, 1130 145"/>
+        <path class="rope-twist" d="M70 160 C 200 160, 200 100, 330 100 S 470 160, 600 160 C 690 160, 700 60, 760 70 C 815 80, 790 140, 750 125 C 715 112, 760 100, 860 100 S 1010 150, 1130 145"/>
+        <g id="stops"></g>
+        <g id="spark" class="spark">
+          <circle r="26" fill="url(#glow)"/>
+          <g class="rays"><path d="M0-17V-7M0 7V17M-17 0H-7M7 0H17M-12-12l6 6M6 6l6 6M-12 12l6-6M6-6l6-6"/></g>
+          <circle r="5" class="core"/>
+        </g>
+      </svg>
+    </article>
+
+    <section class="grid">
+      <div class="col">
+        <article class="card needs" id="needsCard">
+          <header><h3>Needs you</h3><span class="hint">Money is locked on Fiber until you decide</span></header>
+          <div id="needs"></div>
+        </article>
+
+        <article class="card" id="teamCard">
+          <header><h3>Team budgets</h3><span class="hint">Each budget is a live Fiber channel</span></header>
+          <div id="team"></div>
+        </article>
+
+        <article class="card" id="activity">
+          <header><h3>Recent activity</h3><span class="hint">Every row is a real Fiber payment</span></header>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Time</th><th>Description</th><th>Decision</th><th class="r">Amount</th></tr></thead>
+              <tbody id="events"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <div class="col narrow">
+        <article class="card pay">
+          <header><h3>Pay as a teammate</h3></header>
+          <p class="lbl">Paying as</p>
+          <div class="people" id="people"></div>
+          <input type="hidden" id="who" value="ada">
+          <div class="mybal"><small>Budget left</small><b id="myBal">—</b><span id="myCap"></span></div>
+          <form id="payForm">
+            <div class="mode" role="tablist">
+              <button type="button" class="on" data-mode="seller">Pay a seller</button>
+              <button type="button" data-mode="invoice">Paste a Fiber invoice</button>
+            </div>
+            <div id="sellerFields">
+              <label>Seller<select id="merchant"></select></label>
+              <label>Amount (CKB)<input id="amount" type="number" min="1" step="1" value="300"></label>
+            </div>
+            <div id="invoiceFields" hidden>
+              <label>Fiber invoice from any seller<textarea id="invoice" rows="3" placeholder="fibt1…"></textarea></label>
+              <div class="inv-preview" id="invPreview"></div>
+            </div>
+            <label>What for<input id="note" type="text" maxlength="80" placeholder="e.g. extra editor seat"></label>
+            <button type="submit" id="payBtn">Pay with Pocket</button>
+            <div class="quick">
+              <button type="button" data-q="ada,figma,300,Extra editor seat for the new hire">Routine</button>
+              <button type="button" data-q="kofi,uber,1400,Weekend dinner with friends">Looks off</button>
+              <button type="button" data-q="ada,printco,2500,Brand posters">New seller</button>
+              <button type="button" data-q="kofi,googleads,9000,Big ad push">Over budget</button>
+            </div>
+          </form>
+          <div class="result" id="result" hidden></div>
+        </article>
+
+        <article class="card">
+          <header><h3>Spending by category</h3><span class="hint" id="chartTotal"></span></header>
+          <div class="bars" id="bars"></div>
+        </article>
+
+        <article class="card notes">
+          <header><h3>Pocket's notes</h3><button class="ghost" id="refreshNotes" type="button">Refresh</button></header>
+          <p class="summary" id="summary">Reading this week's payments…</p>
+          <div id="suggest"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <article class="card" id="rules">
+        <header><h3>How Pocket decides</h3></header>
+        <label class="rule">
+          <span>Pocket may approve on its own up to</span>
+          <span class="limit"><input type="range" id="limit" min="0" max="5000" step="100"><b id="limitVal"></b> CKB</span>
+        </label>
+        <ul class="rules-list">
+          <li><span class="chip rule">Rule</span>Only each team's own categories (Design: software, supplies · Sales: travel, marketing, software)</li>
+          <li><span class="chip rule">Rule</span>First payment to a new seller, night-time, or repeated payments to one seller</li>
+          <li><span class="chip ai">AI review</span>When every rule passes, the AI still reads the payment like a finance manager: does the note fit the seller and the person's job, does it look personal, is it far above their usual, is a purchase being split? It can only make Pocket stricter, never looser.</li>
+        </ul>
+      </article>
+      <article class="card" id="how">
+        <header><h3>How the money moves</h3><span class="hint">All real Fiber payments</span></header>
+        <ol class="steps">
+          <li><b>Budget</b>The treasury opens a Fiber channel to each teammate. Their side of the channel is the budget: the network won't route more.</li>
+          <li><b>Pay</b>The teammate pays a hold invoice from the treasury. The money is locked, and nobody can take it until Pocket reveals the secret.</li>
+          <li><b>Decide</b>Approve: the secret is revealed and the treasury pays the seller. Decline: the hold is cancelled and the money flows back.</li>
+          <li><b>Rebalance</b>Top-ups, take-backs and moves between teams are instant payments over the same channels.</li>
+        </ol>
+        <p class="hint">Testnet demo: teammate wallets run on Pocket's server today. On the roadmap each teammate's node runs on their phone (fiber-js).</p>
+      </article>
+    </section>
+
+    <article class="card nodes" id="nodes">
+      <header><h3>On the network</h3><span class="hint">fnn v0.10.1 · CKB testnet · public channel to bottle.fiber.channel</span></header>
+      <div id="nodeList"></div>
+    </article>
+
+    <footer class="foot">Fiber Network testnet · amounts in test CKB · listed sellers are a test node; pasted invoices pay anyone on the public Fiber network · <a href="https://github.com/imprint-hash/pocket" target="_blank" rel="noopener">How it works</a></footer>
+  </main>
+</div>
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shName">
+    <div class="sh-grab"></div>
+    <div class="sh-head">
+      <div class="av" id="shAv"></div>
+      <div><b id="shName"></b><span id="shRole"></span></div>
+      <span class="sh-tag">Fiber channel</span>
+    </div>
+    <div class="dial">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="dial-ticks" cx="100" cy="100" r="96"/>
+        <circle class="dial-bg" cx="100" cy="100" r="84"/>
+        <circle class="dial-arc" id="dialArc" cx="100" cy="100" r="84"/>
+        <g id="dialKnob" class="dial-knob"><circle cx="100" cy="16" r="9"/></g>
+      </svg>
+      <div class="dial-mid"><b id="shVal">0</b><small>CKB budget</small></div>
+    </div>
+    <div class="sh-chips">
+      <button type="button" data-bump="-500">− 500</button>
+      <button type="button" data-bump="500">+ 500</button>
+      <button type="button" class="on" data-bump="1000">+ 1,000</button>
+      <button type="button" data-bump="2000">+ 2,000</button>
+    </div>
+    <p class="sh-diff" id="shDiff"></p>
+    <button type="button" class="sh-go" id="shGo">Set budget</button>
+    <button type="button" class="sh-cancel" id="shCancel">Cancel</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="/app.js" type="module"></script>
 </body>
