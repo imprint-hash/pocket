@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket</title>
+<meta name="description" content="Team spending budgets on Fiber Network, run by an AI finance controller.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4f3c'/%3E%3Cpath d='M9 10h14v8a7 7 0 0 1-14 0z' fill='none' stroke='%23eef3ee' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 10h14v8a7 7 0 0 1-14 0z"/></svg>
+    <span>Pocket</span>
+  </div>
+  <div class="company">Northwind Studio · finance</div>
+  <div class="live" id="live"><i></i><span>Connecting to Fiber…</span></div>
+</header>
+
+<main class="wrap">
+  <section class="col-main">
+    <div class="hello">
+      <h1>Team spending, handled.</h1>
+      <p>Ramp and Brex built $10B+ businesses giving teams company cards with limits. Pocket does it on Fiber: every teammate spends from their own budget, an AI controller approves the routine and holds the unusual for you, and the network itself stops anyone going over.</p>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <article class="card needs" id="needsCard">
+      <header><h2>Needs you</h2><span class="hint">Money is locked on Fiber until you decide</span></header>
+      <div id="needs"></div>
+    </article>
+
+    <article class="card">
+      <header><h2>Team budgets</h2><span class="hint">Each budget is a live Fiber channel. It cannot be overspent.</span></header>
+      <div id="team"></div>
+    </article>
+
+    <article class="card notes">
+      <header><h2>Pocket's notes</h2><button class="ghost" id="refreshNotes">Refresh</button></header>
+      <p class="summary" id="summary">Reading this week's payments…</p>
+      <div id="suggest"></div>
+    </article>
+
+    <article class="card">
+      <header><h2>How Pocket decides</h2></header>
+      <label class="rule">
+        <span>Pocket may approve a payment on its own up to</span>
+        <span class="limit"><input type="range" id="limit" min="0" max="5000" step="100"><b id="limitVal"></b> CKB</span>
+      </label>
+      <ul class="rules-list">
+        <li>Only in each team's own categories (Design: software, supplies · Sales: travel, marketing, software)</li>
+        <li>First payment to a new seller → asks you</li>
+        <li>Night-time or repeated payments to one seller → asks you</li>
+        <li>These rules run in code. The AI cannot talk its way past them.</li>
+      </ul>
+      <p class="layer"><span class="chip ai">AI review</span> When every rule passes, the AI still reads the payment like a finance manager would: does the note match the seller and the person's job, does it look personal, is it far above what they usually pay, is one purchase being split? If something is off it holds the money and tells you why. The AI can only make Pocket stricter, never looser.</p>
+    </article>
+
+    <article class="card how">
+      <header><h2>How the money moves</h2><span class="hint">Every arrow is a real Fiber payment</span></header>
+      <ol class="steps">
+        <li><b>Budget</b> The company treasury opens a Fiber channel to each teammate and sends their budget across it. The teammate's side of the channel is the budget: the network will not route more than that.</li>
+        <li><b>Pay</b> The teammate pays a <i>hold invoice</i> from the treasury. Their money is locked in the channel, but nobody can take it until the secret (preimage) is revealed. Pocket keeps that secret.</li>
+        <li><b>Decide</b> Rules + AI review. Approve → Pocket reveals the secret, the treasury receives the money and pays the seller. Decline → the hold is cancelled and the money flows back.</li>
+        <li><b>Rebalance</b> Top-ups, take-backs and moves between teams are instant keysend payments over the same channels.</li>
+      </ol>
+      <p class="hint">Testnet demo: teammate wallets run on Pocket's server today; on the roadmap each teammate's node runs on their own phone (fiber-js), so only they can start a payment.</p>
+    </article>
+  </section>
+
+  <aside class="col-side">
+    <article class="phone" aria-label="Teammate app">
+      <div class="phone-top">
+        <span>Teammate view</span>
+        <select id="who"></select>
+      </div>
+      <div class="phone-bal">
+        <small>Your budget</small>
+        <strong id="myBal">—</strong>
+        <small id="myCap"></small>
+      </div>
+      <form id="payForm">
+        <label>Pay
+          <select id="merchant"></select>
+        </label>
+        <label>Amount (CKB)
+          <input id="amount" type="number" min="1" step="1" value="300" required>
+        </label>
+        <label>What for
+          <input id="note" type="text" maxlength="80" placeholder="e.g. extra editor seat">
+        </label>
+        <button type="submit" id="payBtn">Pay with Pocket</button>
+        <div class="quick">
+          <button type="button" data-q="ada,figma,300,Extra editor seat for the new hire">Routine</button>
+          <button type="button" data-q="kofi,uber,1400,Weekend dinner with friends">Looks off</button>
+          <button type="button" data-q="ada,printco,2500,Brand posters">New seller</button>
+          <button type="button" data-q="kofi,googleads,9000,Big ad push">Over budget</button>
+        </div>
+      </form>
+      <div class="result" id="result" hidden></div>
+    </article>
+
+    <article class="card feed">
+      <header><h2>Activity</h2></header>
+      <ol id="events"></ol>
+    </article>
+
+    <article class="card proof">
+      <header><h2>On the network</h2></header>
+      <div id="nodes"></div>
+    </article>
+  </aside>
+</main>
+
+<footer class="foot">Fiber Network testnet · amounts in test CKB · sellers are a test shop node · <a href="https://github.com/imprint-hash/pocket" target="_blank" rel="noopener">How it works</a></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

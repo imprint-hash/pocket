@@ -1,0 +1,136 @@
+# Pocket
+
+**Team spending budgets on Fiber Network, run by an AI finance controller.**
+
+Ramp and Brex built $10B+ businesses giving teams company cards with limits and approvals. Pocket does it on Fiber: every teammate spends from their own budget, an AI controller approves the routine and holds the unusual, and the network itself stops anyone going over.
+
+Live app: **http://13.53.176.84** (Fiber testnet, running 24/7)
+
+## The problem
+
+Every growing team hits the same wall. Someone needs to pay for a Figma seat, an Uber to a client or an ad campaign. Founders have two bad choices:
+
+- **Share the company card.** Nobody knows who spent what until the statement arrives, and one mistake or leaked card can empty the account.
+- **Approve everything by hand.** The founder becomes the bottleneck for every small payment, and finance work eats the evenings.
+
+Ramp and Brex built multi-billion-dollar businesses selling company cards with limits and approvals. But their limits are bank software, they need a US entity and a bank, and they don't work for the millions of small teams, remote teams and crypto-native companies that already hold money on-chain.
+
+## The solution
+
+Pocket gives every teammate their own spending budget, and an AI controller runs those budgets for the founder.
+
+- **Each budget is a Fiber channel.** The channel's balance is the budget, so it cannot be overspent. The network refuses the payment, not our software.
+- **Every payment is held first.** When a teammate pays, the money is locked in a Fiber hold invoice. Nothing reaches the seller yet.
+- **The AI controller decides in seconds.** Routine, in-policy spending is approved and the seller is paid. Anything unusual (a new seller, over the AI's limit, outside the team's categories, at night, or repeated payments) is held for the founder with a one-line reason.
+- **The founder taps Approve or Decline.** Approve releases the payment to the seller. Decline cancels the hold and the money goes straight back into the teammate's budget.
+- **Budgets move in seconds.** Top up, take back unused money, or move budget from one team to another, all as instant Fiber payments.
+- **Pocket explains the week** in plain English and suggests moves ("Kofi is nearly out while Ada has 4,000 unused").
+
+**Safety by design.** The AI only approves when every hard rule passes. Those rules run in code, so the AI cannot be talked past them, and the channel cap means even a wrong decision can never spend more than the budget.
+
+## Who it's for
+
+**First users:** small, remote and crypto-native teams of 5 to 50 people (startups, agencies, DAOs, studios) that already hold funds on-chain and pay for software, ads, travel and contractors.
+
+**Later:** any small business that wants company-card controls without a bank, and teams whose AI agents need a budget a human can trust.
+
+## Market research
+
+- **Spend management is proven.** Ramp (valued above $10B) and Brex show businesses pay for limits, approvals and automatic bookkeeping. Ramp's main pitch is now "AI finance automation".
+- **Crypto company spending is growing fast.** Stablecoin-linked card spending reached about $4.5B in 2025, up 673% from 2024 (McKinsey and Artemis data). Visa runs 130+ stablecoin card programs and expects that to double in 2026. Reap and PhotonPay sell stablecoin corporate cards with limits.
+- **Nobody does this on Fiber or Lightning.** We searched GitHub and the other hackathon entries. Alby Hub has Lightning "sub-wallets", but Alby's own guide says they are internal bookkeeping and "not a hard guarantee". Some Fiber projects give AI agents spending caps; none give human teams budgets with an AI controller that approves, holds, moves and explains.
+
+## Product-market fit and user acquisition
+
+**Why now:** teams already keep money on-chain but still spend it through one shared wallet or by hand. Pocket is the missing controls layer.
+
+**Getting users:**
+1. Crypto-native teams first: DAOs, Web3 studios and hackathon teams. They hold CKB or stablecoins today and feel the shared-wallet pain. We reach them through Nervos community channels, DAO tooling directories and grant programs.
+2. Agencies and remote teams that pay many contractors and tools.
+3. Partnerships with wallets and on/off-ramps so a team can fund Pocket from a bank transfer.
+
+**Signal we'll measure:** share of payments approved by the AI with no founder action (the time saved), and budgets created per team.
+
+## Business model
+
+- **$8 per human seat per month.**
+- **$49 per month per company for the AI controller.**
+- **0.5% on payments to sellers** (routing and swap fees on top, passed at cost).
+
+A 15-person team on Pocket: $120 seats + $49 AI + 0.5% of about $20,000 monthly spend ($100), so about **$270 per month**, cheaper than one hour a week of a finance assistant.
+
+## How it uses Fiber (technical breakdown)
+
+```
+ Founder's treasury node ──channel── Ada's node      (Ada's budget = her side of this channel)
+           │            ──channel── Kofi's node     (Kofi's budget)
+           └────────────channel──── Seller node     (sellers are paid from the treasury)
+```
+
+| Step | Fiber feature | RPC |
+|---|---|---|
+| Give a budget | Keysend payment treasury → teammate | `send_payment { keysend }` |
+| Teammate pays | Hold invoice from the treasury (hash only, preimage kept by Pocket) | `new_invoice { payment_hash }`, `send_payment { invoice }` |
+| Money is locked | Invoice status `Received` (TLC held, not settled) | `get_invoice` |
+| AI or founder approves | Treasury reveals the preimage, then pays the seller | `settle_invoice`, `send_payment` |
+| Founder declines | Hold cancelled, TLC fails back, budget restored | `cancel_invoice` |
+| Overspend attempt | Route building fails: "Insufficient balance: max outbound liquidity …" | `send_payment` error |
+| Take back / move budget | Keysend teammate → treasury → other teammate | `send_payment { keysend }` |
+
+- **Stack:** four `fnn` v0.10.1 nodes on CKB testnet (treasury, two teammates, one seller), each with its own key. One small Node.js server (no dependencies) talks to them over JSON-RPC and serves the app.
+- **AI controller, two layers** (`decide` in `server.mjs`):
+  1. **Rules** (code): AI approval limit, each team's categories, first payment to a new seller, night-time, repeated payments to one seller. If any rule fires, the payment is held for the founder. The AI cannot override this.
+  2. **AI review** (Google Gemini): when every rule passes, the AI still reviews the payment like a finance manager. It checks whether the note matches the seller and the person's job, whether it looks personal, whether it is far above what this person usually pays this seller, and whether one purchase is being split. If something is off it holds the payment and says why ("Weekend dinner with friends for 1400 CKB is personal, not business travel"). The AI can only make Pocket stricter, never looser.
+  The app labels every hold as **Rule** or **AI noticed**, so the founder always sees which layer stopped it.
+- **Channels:** opened on testnet with 19,900 to 29,900 CKB capacity. Payments settle in about one to three seconds.
+
+## Who holds what (security and custody)
+
+```
+                 holds                        can do
+Treasury node    company key, all preimages   settle (approve) or cancel (decline) holds; send budgets
+Teammate node    teammate key                 start a payment, up to its own channel balance
+Seller node      seller key                   issue invoices, receive payments
+Pocket server    RPC access to the nodes      runs the rules + AI, keeps preimages until a decision
+```
+
+- **Where the cap is enforced:** in the teammate's own Fiber node. A payment needs a route, and the only route out of a teammate's node is their channel to the treasury, so the node cannot send more than its side of that channel. When Ada tried to send 6,000 CKB with 4,600 in her channel, `fnn` itself answered "Insufficient balance: max outbound liquidity 460000000000 is insufficient, required amount: 600000000000".
+- **Why nothing reaches a seller without approval:** teammates pay the treasury's *hold* invoice, not the seller. The treasury only gets the money when Pocket reveals the preimage, and only then does it pay the seller.
+- **Honest limit of this demo:** the teammate nodes run on Pocket's server, so today the server could start payments for them. In production each teammate runs their node on their phone with `@nervosnetwork/fiber-js`, so only they can start a payment, and the treasury keeps only the approve/decline power.
+
+## What is real and what is simulated
+
+| Real | Simulated |
+|---|---|
+| Four Fiber testnet nodes, real channels funded on CKB testnet | The "sellers" (Figma, Uber, Google Ads…) are one test Fiber node standing in for real merchants |
+| Every budget, hold, approval, decline, top-up, take-back and move is a real Fiber payment | Teammate wallets run on our server. In production each teammate's node would run on their phone (fiber-js) |
+| The overspend refusal comes from the Fiber node itself | Amounts are test CKB. Fiber stablecoins (RUSD) are on the roadmap |
+| AI reviews and summaries are live model calls | One company ("Northwind Studio") with two teammates |
+| Every payment in the Activity feed shows its real Fiber payment hash | The AI review uses each teammate's payment history inside Pocket only |
+
+## Run it yourself
+
+Requirements: Node.js 18+, the official `fnn` v0.10.1 release, testnet CKB from https://faucet-new.nervos.org.
+
+```bash
+# 1. start four nodes (company, ada, kofi, vendor), each from the testnet config,
+#    with RPC on 8227/8237/8247/8257 and P2P on 8228/8238/8248/8258
+# 2. fund the company node from the faucet, connect peers, open channels:
+#    company → ada, company → kofi, company → vendor
+# 3. run Pocket
+GEMINI_API_KEY=... node server.mjs      # http://127.0.0.1:3500
+```
+
+Environment variables: `GEMINI_API_KEY` (optional; without it Pocket uses rules only), `RPC_COMPANY`, `RPC_ADA`, `RPC_KOFI`, `RPC_SHOP`, `PORT`, `HOST`.
+
+## Roadmap and go-to-market
+
+1. **Now (hackathon):** budgets, hold-then-approve, AI controller, moves and reclaims on Fiber testnet.
+2. **Next 3 months:** teammate wallets on phones with fiber-js. Stablecoin budgets (RUSD on Fiber). Receipts and export to Xero and QuickBooks.
+3. **Pay anyone:** route payments to Lightning merchants through Fiber's Cross-Chain Hub, so budgets work wherever Lightning is accepted.
+4. **Agents as teammates:** give AI agents a Pocket budget with the same controller and hard caps.
+5. **Go-to-market:** launch with Nervos ecosystem teams and DAOs, then Web3 agencies; partner with on-ramps so teams fund Pocket from a bank; mainnet with a small paid pilot group.
+
+## Team
+
+Built by **imprint-hash**.
